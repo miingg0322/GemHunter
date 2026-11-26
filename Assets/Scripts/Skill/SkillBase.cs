@@ -15,6 +15,7 @@ public abstract class SkillBase
     public string Description => skillTemplate.description;
     public int CurrentLevel => currentLevel;
     public bool IsMaxLevel => currentLevel == skillTemplate.maxLevel;
+    public Sprite DisableIcon => skillTemplate.disableIcon;
     public Sprite EnableIcon => skillTemplate.enableIcon;
     public PlayerBase Owner=> owner;
 
@@ -55,6 +56,25 @@ public abstract class SkillBase
         OnLevelUp();
     }
 
+    // 레벨업 해야하는 만큼의 레벨을 반환, 음수도 받아 레벨 다운까지 처리 가능
+    public int EnhancedTryLevelUp(int level = 1)
+    {
+        if (level > 0 && IsMaxLevel)
+        {
+            Logger.Log($"[{SkillName}] 스킬 최고 레벨 도달");
+            return 0;
+        }
+
+        int resultLevel = currentLevel + level;
+        resultLevel = Mathf.Clamp(resultLevel, 0, skillTemplate.maxLevel);
+        int levelToChange = resultLevel - currentLevel;
+        if (levelToChange != 0)
+            OnLevelUp(levelToChange);
+        currentLevel = resultLevel;
+
+        return levelToChange;
+    }
+
     public void IsSkillAvailable()
     {
         if (CurrentLevel == 0 || SkillType == SkillType.Buff
@@ -76,6 +96,23 @@ public abstract class SkillBase
 
         return damage;
     }
-    public abstract void OnLevelUp();
+
+    internal virtual void UpdateStats(int levelToChange)
+    {
+        // 스킬 습득 (레벨 0에서 1) 시 스탯 증가하지 않도록
+        int resultLevel = currentLevel + levelToChange;
+        if (resultLevel <= 1)
+        {
+            skillTemplate.attackBaseStats.ForEach(stat =>
+            { GetStat(stat).BonusValue = 0; });
+        }
+        else
+        {
+            skillTemplate.attackBaseStats.ForEach(stat =>
+            { GetStat(stat).BonusValue += stat.DefaultValue * levelToChange; });
+        }
+    }
+
+    public abstract void OnLevelUp(int levelToChange = 1);
     public abstract void OnSkill();
 }
