@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -119,5 +122,26 @@ public static class Utils
             return true;
 
         return false;
+    }
+
+    /// <summary>
+    /// Enum, List 형식의 Dictionary 초기화
+    /// </summary>
+    /// <typeparam name="TEnum"></typeparam>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="enumListDictionary"></param>
+    /// <param name="skipEnumValues">Dictionary Key에서 제외할 enum, not null</param>
+    public static void InitEnumListDictionary<TEnum, T>(Dictionary<TEnum, List<T>> enumListDictionary, 
+        params TEnum[] skipEnumValues) where TEnum : struct, Enum
+    {
+        if (enumListDictionary == null) return;
+
+        enumListDictionary.Clear();
+        foreach (TEnum element in Enum.GetValues(typeof(TEnum)))
+        {
+            if (skipEnumValues != null && skipEnumValues.Length > 0 && skipEnumValues.Contains(element))
+                continue;
+            enumListDictionary.Add(element, new List<T>());
+        }
     }
 }
