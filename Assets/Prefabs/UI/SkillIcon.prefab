@@ -223,6 +223,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5163839843991084324}
   - component: {fileID: 1740737555716417096}
+  - component: {fileID: 8046502905413338731}
   m_Layer: 5
   m_Name: SkillIcon
   m_TagString: Untagged
@@ -265,6 +266,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UISkillIcon
   skillIcon: {fileID: 3677366067343471261}
   skillLevel: {fileID: 956135200648090032}
+--- !u!114 &8046502905413338731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5933502212053846940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e16f87880e851847bab40f1e010f4df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UISkillIconSlot
+  uiSkillIcon: {fileID: 1740737555716417096}
 --- !u!1 &7330130807714030812
 GameObject:
   m_ObjectHideFlags: 0

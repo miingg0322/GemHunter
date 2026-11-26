@@ -52,4 +52,4 @@ MonoBehaviour:
     minValue: 0
     defaultValue: 1
     bonusValue: 0
-  projectile: {fileID: 2694382128060209277, guid: ea25f59d6c03e8a4da198e02fce1c81e, type: 3}
+  projectile: {fileID: 3421528664450603942, guid: 337ad69b614bf4947beea072d318ee07, type: 3}
