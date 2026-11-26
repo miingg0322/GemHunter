@@ -9,7 +9,11 @@ public class UISkillIcon : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI skillLevel;
 
-    public void Setup(Sprite defaultSprite)
+    private Sprite disableIcon;
+    private Sprite enableIcon;
+
+
+    public void Setup(Sprite defaultSprite, string skillName = "")
     {
         skillIcon.sprite = defaultSprite;
         skillLevel.text = "-";
@@ -19,5 +23,26 @@ public class UISkillIcon : MonoBehaviour
     {
         skillIcon.sprite = activeSprite;
         skillLevel.text = currentLevel.ToString();
+    }
+
+    public void EnhancedSetup(Sprite disableIcon, Sprite enableIcon, int currentLevel = 0)
+    {
+        this.disableIcon = disableIcon;
+        this.enableIcon = enableIcon;
+        skillLevel.text = "-";
+    }
+
+    public void EnhancedLevelUp(int currentLevel)
+    {
+        if(currentLevel == 0)
+        {
+            skillIcon.sprite = disableIcon;
+            skillLevel.text = "-";
+        }
+        else
+        {
+            skillIcon.sprite = enableIcon;
+            skillLevel.text = currentLevel.ToString();
+        }
     }
 }
