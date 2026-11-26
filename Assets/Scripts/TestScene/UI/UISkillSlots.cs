@@ -36,6 +36,7 @@ public class UISkillSlots : MonoBehaviour
             }
         }
         skillIconSlot = null;
+
         return false;
     }
 
@@ -57,16 +58,16 @@ public class UISkillSlots : MonoBehaviour
         {
             iconSlot.LevelUp(level);
         }
-
     }
+
     public void TargetSkillLevelUp(SkillBase targetSkill)
     {
         if (TryGetSkillIconSlot(targetSkill, out UISkillIconSlot iconSlot))
         {
             iconSlot.LevelUp(targetSkill.CurrentLevel);
         }
-
     }
+
     public void ApplySkillData(SkillBase skill)
     {
         if(skillLevelChanger != null)
@@ -74,6 +75,11 @@ public class UISkillSlots : MonoBehaviour
             skillLevelChanger.Setup(skill);
             skillLevelChanger.gameObject.SetActive(true);
         }
+    }
+
+    public void UpdateAllSkill(Dictionary<SkillElement, List<SkillBase>> skillListDict, bool isReset)
+    {
+        skillLevelChanger.ChangeAllSkillLevel(skillListDict, isReset);
     }
 
 }

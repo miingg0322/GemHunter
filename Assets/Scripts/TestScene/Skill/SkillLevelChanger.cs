@@ -1,7 +1,8 @@
-using UnityEngine;
-using TMPro;
-using UnityEngine.UI;
 using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 public class SkillLevelChanger : MonoBehaviour
 {
@@ -14,7 +15,9 @@ public class SkillLevelChanger : MonoBehaviour
     [SerializeField]
     private TMP_Text currentLevel;
     [SerializeField]
-    private UIValueChanger valueChanger;
+    private UIValueChanger oneSkillValueChanger;
+    [SerializeField]
+    private UIValueChanger allSkillValueChanger;
 
     private SkillBase targetSkill;
 
@@ -35,11 +38,26 @@ public class SkillLevelChanger : MonoBehaviour
     {
         if(targetSkill != null)
         {
-            int levelChangeAmount = valueChanger.InputValue - targetSkill.CurrentLevel;
+            int levelChangeAmount = oneSkillValueChanger.InputValue - targetSkill.CurrentLevel;
             targetSkill.EnhancedTryLevelUp(levelChangeAmount); 
             OnSkillChange?.Invoke(targetSkill);
             targetSkill = null;
-            valueChanger.ResetInputValue();
+            oneSkillValueChanger.ResetInputValue();
+        }
+    }
+
+    public void ChangeAllSkillLevel(Dictionary<SkillElement, List<SkillBase>> skillListDict, bool isReset)
+    {
+        int levelChangeAmount = 0;
+
+        foreach (var pair in skillListDict)
+        {
+            foreach (SkillBase skill in pair.Value)
+            {
+                levelChangeAmount = isReset ? -skill.CurrentLevel : allSkillValueChanger.InputValue - skill.CurrentLevel;
+                skill.EnhancedTryLevelUp(levelChangeAmount);
+                OnSkillChange?.Invoke(skill);
+            }
         }
     }
 }
