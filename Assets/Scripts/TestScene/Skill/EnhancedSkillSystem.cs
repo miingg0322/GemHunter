@@ -26,17 +26,16 @@ public class EnhancedSkillSystem : MonoBehaviour
     private Dictionary<SkillElement, int> elementalCounts = new Dictionary<SkillElement, int>();
     private Dictionary<SkillElement, SkillBase> elementalSkills = new Dictionary<SkillElement, SkillBase>();
 
-    public Dictionary<SkillElement, List<SkillBase>> SkillListDict => skillListDict;
-
     public event Action<SkillBase> OnSkillFound;
+    public event Action<Dictionary<SkillElement, List<SkillBase>>, bool> OnUpdateAllSkill;
 
-    
+
     private void Awake()
     {
         owner = GetComponent<PlayerBase>();
         //skillGad.Setup(owner, skillSpawnPoint);
 
-        Utils.InitEnumListDictionary(SkillListDict, SkillElement.None, SkillElement.Count);
+        Utils.InitEnumListDictionary(skillListDict, SkillElement.None, SkillElement.Count);
 
         var skillTemplates = Resources.LoadAll<SkillTemplate>("Skills/").ToDictionary(
             item => item.name, item => item);
@@ -54,7 +53,7 @@ public class EnhancedSkillSystem : MonoBehaviour
 
             skill.Setup(skillTemplate.Value, owner, skillSpawnPoint);
 
-            if(SkillListDict.TryGetValue(skill.Element, out List<SkillBase> list))
+            if(skillListDict.TryGetValue(skill.Element, out List<SkillBase> list))
             {
                 list.Add(skill);                
             }
@@ -74,7 +73,7 @@ public class EnhancedSkillSystem : MonoBehaviour
 
             Logger.Log($"{skillTemplate.Value.element}, {skillTemplate.Value.skillName}");
         }
-        uiSkillSlots.SetupSkillIcons(SkillListDict);
+        uiSkillSlots.SetupSkillIcons(skillListDict);
         foreach (ElementSkillSlot skillSlots in uiSkillSlots.ElementSkillSlotList)
         {
             foreach (UISkillIconSlot uiSkillIconSlot in skillSlots.uiSkillIconSlots)
@@ -83,6 +82,7 @@ public class EnhancedSkillSystem : MonoBehaviour
             }
         }
         OnSkillFound += uiSkillSlots.ApplySkillData;
+        OnUpdateAllSkill += uiSkillSlots.UpdateAllSkill;
     }
 
     void Update()
@@ -94,7 +94,7 @@ public class EnhancedSkillSystem : MonoBehaviour
 
         //skillGad.OnSkill();
 
-        foreach (var pair in SkillListDict)
+        foreach (var pair in skillListDict)
         {
             foreach (SkillBase skill in pair.Value)
             {
@@ -104,7 +104,7 @@ public class EnhancedSkillSystem : MonoBehaviour
             }
         }
 
-        foreach (var pair in SkillListDict)
+        foreach (var pair in skillListDict)
         {
             foreach(SkillBase skill in pair.Value)
             {
@@ -113,11 +113,9 @@ public class EnhancedSkillSystem : MonoBehaviour
         }
     }
 
-
-
     public void LevelUp(SkillBase skill, int level = 1)
     {
-        if (SkillListDict[skill.Element].Contains(skill))
+        if (skillListDict[skill.Element].Contains(skill))
         {         
             uiSkillSlots.LevelUp(skill, skill.EnhancedTryLevelUp(level));
             Logger.Log($"Level Up [{skill.SkillName}] {skill.Element}, Lv.{skill.CurrentLevel}");
@@ -174,9 +172,9 @@ public class EnhancedSkillSystem : MonoBehaviour
         IsSelectSkill = false;
     }
 
-    private bool TryGetSkillByCondition(SkillElement element, string skillName, out SkillBase foundSkill)
+    private bool TryGetSkillByElementSkillName(SkillElement element, string skillName, out SkillBase foundSkill)
     {
-        foreach (SkillBase skill in SkillListDict[element])
+        foreach (SkillBase skill in skillListDict[element])
         {
             //Debug.Log($"{skill.SkillName} {skillName}");
             if (skill.SkillName.Equals(skillName))
@@ -191,7 +189,7 @@ public class EnhancedSkillSystem : MonoBehaviour
 
     private void TryGetSkill(SkillElement element, string skillName)
     {
-        if(TryGetSkillByCondition(element, skillName, out SkillBase foundSkill))
+        if(TryGetSkillByElementSkillName(element, skillName, out SkillBase foundSkill))
         {
             //Debug.Log($"SkillFound : {foundSkill.SkillName}");
 
@@ -199,4 +197,9 @@ public class EnhancedSkillSystem : MonoBehaviour
         }
     }
     
+    public void OnAllSkillUpdateButton(bool isReset = false)
+    {
+        OnUpdateAllSkill?.Invoke(skillListDict, isReset);
+    }
+
 }
