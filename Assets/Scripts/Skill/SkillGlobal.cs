@@ -2,14 +2,9 @@ using UnityEngine;
 
 public class SkillGlobal : SkillBase
 {
-    public override void OnLevelUp()
+    public override void OnLevelUp(int levelToChange)
     {
-        if (currentLevel <= 1) return;
-
-        skillTemplate.attackBaseStats.ForEach(stat =>
-        {
-            GetStat(stat).BonusValue += stat.DefaultValue;
-        });
+        base.UpdateStats(levelToChange);
     }
 
     public override void OnSkill()

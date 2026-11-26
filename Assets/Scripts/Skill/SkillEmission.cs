@@ -6,15 +6,9 @@ public class SkillEmission : SkillBase
     private float currentAttackRate = 0;
     private int currentProjectileCount = 0;
 
-    public override void OnLevelUp()
+    public override void OnLevelUp(int levelToChange)
     {
-        // 스킬 습득 (레벨 0에서 1) 시 스탯 증가하지 않도록
-        if (currentLevel <= 1) return;
-
-        skillTemplate.attackBuffStats.ForEach(stat =>
-        {
-            GetStat(stat).BonusValue += stat.DefaultValue;
-        });
+        base.UpdateStats(levelToChange);
     }
 
     public override void OnSkill()
