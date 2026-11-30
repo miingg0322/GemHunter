@@ -31,7 +31,7 @@ public class MemoryPool
     public int MaxCount { private set; get; } // 리스트에 등록된 오브젝트 개수
     public int ActiveCount { private set; get; } // 활성화 중인 오브젝트 개수
 
-    private Vector3 tempPosition = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+    private Vector3 tempPosition = new Vector3(0, 0, -10);
 
     public MemoryPool(GameObject poolObject)
     {
@@ -41,7 +41,7 @@ public class MemoryPool
 
         poolItemList = new List<PoolItem>();
 
-        InstantiateObjects();
+        //InstantiateObjects();
     }
 
     /// <summary>
@@ -77,6 +77,8 @@ public class MemoryPool
         }
 
         poolItemList.Clear();
+        MaxCount = 0;
+        ActiveCount = 0;
     }
 
     /// <summary>
@@ -87,6 +89,7 @@ public class MemoryPool
     {
         if (poolItemList == null) return null;
 
+        //Debug.Log($"max: {MaxCount}, active: {ActiveCount}, count: {poolItemList.Count}");
         // 생성해둔 오브젝트 수와 활성화된 오브젝트 수 비교해서 같다면 추가로 생성
         if(MaxCount == ActiveCount)
         {
@@ -134,7 +137,7 @@ public class MemoryPool
 
     public void DeactivateAllPoolItems()
     {
-        if (poolItemList == null) return;
+        if (poolItemList == null || poolItemList.Count == 0) return;
 
         foreach( PoolItem poolItem in poolItemList)
         {
