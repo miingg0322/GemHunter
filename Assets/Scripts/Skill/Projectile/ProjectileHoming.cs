@@ -4,9 +4,15 @@ using UnityEngine;
 public class ProjectileHoming : ProjectileBase
 {
     private EntityBase target;
+    private ISpawner enemySpawner;
 
     public override void Setup(EntityBase target, float damage)
     {
+        if (enemySpawner == null)
+        {
+            enemySpawner = GameObject.FindGameObjectWithTag("Spawner").GetComponent<ISpawner>();
+        }
+
         base.Setup(target, damage);
         this.target = target;
     }
@@ -25,9 +31,9 @@ public class ProjectileHoming : ProjectileBase
 
     private void FindTarget()
     {
-        if (EnemySpawner.Enemies.Count > 0)
+        if (enemySpawner.Enemies.Count > 0)
         {
-            target = EnemySpawner.Enemies[0];
+            target = enemySpawner.Enemies[0];
             GetComponent<ProjectileCollision2D>().SetTarget(target);
         }
         else Destroy(gameObject);

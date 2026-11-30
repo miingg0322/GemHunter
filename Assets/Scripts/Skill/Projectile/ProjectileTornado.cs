@@ -47,7 +47,7 @@ public class ProjectileTornado : ProjectileGlobal
     private void SearchClosestTarget()
     {
         float closestDistSqr = Mathf.Infinity;
-        foreach (var entity in EnemySpawner.Enemies)
+        foreach (var entity in enemySpawner.Enemies)
         {
             float distance = (entity.transform.position - transform.position).sqrMagnitude;
             if(distance < closestDistSqr)

@@ -27,7 +27,7 @@ public class ProjectileFireDragon : ProjectileGlobal
         moveTime = Vector3.Distance(end, start) / distancePerSecond;
 
         // 적 모두 저장한 뒤 y가 낮은 순으로 정렬(가장 아래있는 적이 0번)
-        entities = new List<EntityBase>(EnemySpawner.Enemies);
+        entities = new List<EntityBase>(enemySpawner.Enemies);
         entities.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
     }
 

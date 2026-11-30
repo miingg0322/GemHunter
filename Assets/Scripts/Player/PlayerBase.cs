@@ -14,6 +14,7 @@ public class PlayerBase : EntityBase
     [SerializeField]
     private Transform pickaxs;
 
+    private ISpawner enemySpawner;
     // 한 프레임에 오르는 경험치 상한선
     // 프레임마다 조금씩 상승하게 해 자연스러운 경험치 상승 표기 가능
     private float expAmount = 2f; 
@@ -33,6 +34,10 @@ public class PlayerBase : EntityBase
         Stats.GetStat(StatType.Experience).DefaultValue = levelData.MaxExperience[0];
     }
 
+    private void Start()
+    {
+        enemySpawner = GameObject.FindGameObjectWithTag("Spawner").GetComponent<ISpawner>();   
+    }
     void Update()
     {
         if (Target == null)
@@ -45,9 +50,12 @@ public class PlayerBase : EntityBase
 
     private void SearchTarget()
     {
+        if (enemySpawner.Enemies.Count == 0)
+            return;
+
         float closestDistSqr = Mathf.Infinity;
 
-        foreach (var entity in EnemySpawner.Enemies)
+        foreach (var entity in enemySpawner.Enemies)
         {
             float distance = (entity.transform.position - transform.position).sqrMagnitude;
             if (distance < closestDistSqr)

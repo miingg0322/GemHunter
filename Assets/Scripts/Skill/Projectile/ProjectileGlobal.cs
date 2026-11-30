@@ -7,13 +7,21 @@ public class ProjectileGlobal : ProjectileBase
     [SerializeField]
     private UIDamageText damageText;
 
+    protected ISpawner enemySpawner;
+
     protected SkillBase skillBase;
     protected float currentDuration;
     protected float currentAttackRate = 0;
     protected float damage;
 
+
     public override void Setup(SkillBase skillBase, float damage)
     {
+        if (enemySpawner == null)
+        {
+            enemySpawner = GameObject.FindGameObjectWithTag("Spawner").GetComponent<ISpawner>();
+        }
+
         this.skillBase = skillBase;
         this.damage = damage;
         currentDuration = Time.time;

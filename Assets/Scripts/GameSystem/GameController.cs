@@ -43,7 +43,10 @@ public class GameController : MonoBehaviour
 
         textStageNumber.text = $"STAGE {currentStage:D2}";
 
-        enemySpawner.SpawnEnemys((int)(baseEnemyCount + currentStage * enemyCountSclae));
+        if(GameObject.FindGameObjectWithTag("Spawner").TryGetComponent<EnemySpawner>(out enemySpawner))
+        {
+            enemySpawner.SpawnEnemys((int)(baseEnemyCount + currentStage * enemyCountSclae));
+        }
     }
 
     // 챕터 클리어

@@ -10,11 +10,11 @@ public class ProjectileBlizzard : ProjectileGlobal
 
         if(Time.time - currentAttackRate > skillBase.GetStat(StatType.AttackRate).Value)
         {
-            for (int i = 0; i < EnemySpawner.Enemies.Count; i++)
+            for (int i = 0; i < enemySpawner.Enemies.Count; i++)
             {
-                if (EnemySpawner.Enemies[i] == null) continue;
+                if (enemySpawner.Enemies[i] == null) continue;
 
-                TakeDamage(EnemySpawner.Enemies[i]);
+                TakeDamage(enemySpawner.Enemies[i]);
             }
             currentAttackRate = Time.time;
         }

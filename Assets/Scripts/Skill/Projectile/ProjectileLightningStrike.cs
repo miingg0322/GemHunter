@@ -12,12 +12,12 @@ public class ProjectileLightningStrike : ProjectileGlobal
 
     public override void Process()
     {
-        for(int i = 0; i< EnemySpawner.Enemies.Count; i++)
+        for(int i = 0; i< enemySpawner.Enemies.Count; i++)
         {
-            if (EnemySpawner.Enemies[i] == null) continue;
+            if (enemySpawner.Enemies[i] == null) continue;
 
-            Instantiate(projectile, EnemySpawner.Enemies[i].MiddlePoint, Quaternion.identity);
-            TakeDamage(EnemySpawner.Enemies[i]);
+            Instantiate(projectile, enemySpawner.Enemies[i].MiddlePoint, Quaternion.identity);
+            TakeDamage(enemySpawner.Enemies[i]);
         }
 
         Destroy(gameObject);

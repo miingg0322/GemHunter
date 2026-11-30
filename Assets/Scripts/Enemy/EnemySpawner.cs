@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Tilemaps;
 
-public class EnemySpawner : MonoBehaviour
+public class EnemySpawner : MonoBehaviour, ISpawner
 {
     [SerializeField]
     private Tilemap tilemap;
@@ -27,7 +27,9 @@ public class EnemySpawner : MonoBehaviour
     private WaitForSeconds waitTime = new WaitForSeconds(2f);
     public static UnityEvent exitEvent = new UnityEvent();
 
-    public static List<EntityBase> Enemies {  get; private set; } = new List<EntityBase>();
+    public IReadOnlyList<EntityBase> Enemies => enemies;
+    [SerializeField]
+    private  List<EntityBase> enemies = new List<EntityBase>();
     
     // 2차원 배열은 인스펙터에서 표기되지 않음
     // WayPointData의 1차원 배열을 직렬화하여 인스펙터에 보이게 하고
@@ -67,7 +69,7 @@ public class EnemySpawner : MonoBehaviour
     
     public void SpawnEnemys(int count)
     {
-        Enemies.Clear();
+        enemies.Clear();
         StartCoroutine(Process(count));
     }
 
@@ -96,7 +98,7 @@ public class EnemySpawner : MonoBehaviour
             clone.GetComponent<EnemyFSM>().Setup(
                 target, wayPointData[wayIndex].wayPoints);
 
-            Enemies.Add(clone.GetComponent<EnemyBase>());
+            enemies.Add(clone.GetComponent<EnemyBase>());
         }
     }
 
@@ -129,7 +131,7 @@ public class EnemySpawner : MonoBehaviour
     }
     public void Deactivate(EntityBase enemy)
     {
-        Enemies.Remove(enemy);
+        enemies.Remove(enemy);
         Destroy(enemy.gameObject);
 
         if(Enemies.Count == 0)
