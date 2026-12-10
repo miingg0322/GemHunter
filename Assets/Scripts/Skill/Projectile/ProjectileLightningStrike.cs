@@ -1,25 +1,65 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ProjectileLightningStrike : ProjectileGlobal
 {
     [SerializeField]
-    private GameObject projectile;
+    private GameObject projectilePrefab;
+
+    private List<ProjectileLine> projectiles = new List<ProjectileLine>();
+    private MemoryPool<ProjectileLine> memoryPool;
+
+    private bool spawnable = false;
 
     public override void Setup(SkillBase skillBase, float damage)
     {
         base.Setup(skillBase, damage);
+        if (memoryPool == null)
+            memoryPool = new MemoryPool<ProjectileLine>(projectilePrefab);
+        spawnable = true;
     }
 
     public override void Process()
     {
-        for(int i = 0; i< enemySpawner.Enemies.Count; i++)
-        {
-            if (enemySpawner.Enemies[i] == null) continue;
+        if (skillBase == null) return;
 
-            Instantiate(projectile, enemySpawner.Enemies[i].MiddlePoint, Quaternion.identity);
-            TakeDamage(enemySpawner.Enemies[i]);
+        if (spawnable)
+            SpawnProjectiles();
+    }
+
+    private void SpawnProjectiles()
+    {
+        spawnable = false;
+
+        if(projectiles.Count>0)
+            projectiles.Clear();
+
+        var enemies = enemySpawner.Enemies;
+        int index = 0; 
+        
+        for (index = 0; index < enemies.Count; index++)
+        {
+            if(enemies[index] == null) continue;
+
+            var projectileLine = memoryPool.ActivatePoolItemComponent(enemies[index].MiddlePoint, transform);
+            projectiles.Add(projectileLine);
+            projectileLine.OnProjectileLineCompleted += HandleProjectileLine;
+            projectileLine.Setup(enemies[index], damage);
         }
 
-        Destroy(gameObject);
     }
+
+    private void HandleProjectileLine(ProjectileLine projectileLine)
+    {
+        projectileLine.OnProjectileLineCompleted -= HandleProjectileLine;
+        memoryPool.DeactivatePoolItem(projectileLine.gameObject);
+        projectiles.Remove(projectileLine);
+
+        if(projectiles.Count == 0)
+        {
+            projectileLine.ResetLineMatOffset();
+        }
+    }
+
 }
