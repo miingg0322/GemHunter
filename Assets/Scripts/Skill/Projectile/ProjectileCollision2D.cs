@@ -6,9 +6,7 @@ public enum AttackType { Single, Multiple, }
 public class ProjectileCollision2D : MonoBehaviour
 {
     [SerializeField]
-    private Transform hitEffect;
-    [SerializeField]
-    private UIDamageText damageText;
+    private SkillElement element;
     [SerializeField]
     private DestroyType destroyType = DestroyType.None;
     [SerializeField]
@@ -31,28 +29,29 @@ public class ProjectileCollision2D : MonoBehaviour
     {
         if (collision.CompareTag("Wall") && isIgnoreWall == false)
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
         }
         else if (collision.CompareTag("Enemy") &&
             collision.TryGetComponent<EntityBase>(out var entity))
         {
             if (attackType == AttackType.Single && entity != target) return;
 
-            if (hitEffect != null)
-            {
-                Instantiate(hitEffect, collision.transform.position, Quaternion.identity);
-            }
-            if (damageText != null)
-            {
-                UIDamageText clone = Instantiate(damageText, collision.transform.position, Quaternion.identity);
-                clone.Setup(damage.ToString("F0"), Color.white);
-            }
+            HitEffectManager.Instance.PlayHitEffect(element, entity.MiddlePoint, damage);
+            //if (hitEffect != null)
+            //{
+            //    Instantiate(hitEffect, collision.transform.position, Quaternion.identity);
+            //}
+            //if (damageText != null)
+            //{
+            //    UIDamageText clone = Instantiate(damageText, collision.transform.position, Quaternion.identity);
+            //    clone.Setup(damage.ToString("F0"), Color.white);
+            //}
 
             entity.TakeDamage(damage);
 
             if (destroyType == DestroyType.Collision)
             {
-                Destroy(gameObject);
+                gameObject.SetActive(false);
             }
         }
 

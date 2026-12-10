@@ -23,11 +23,17 @@ public class ProjectileCubicHoming : ProjectileBase
         // start에서 반지름 2r만큼 떨어진 -angle각도의 둘레 위치
         // S자 곡선 그리도록 설정
         point2 = Utils.GetNewPoint(start, angle * -1, r * 2);
+
+        percent = 0;
     }
 
     public override void Process()
     {
-        if (percent >= 1f) Destroy(gameObject);
+        if (percent >= 1f)
+        {
+            gameObject.SetActive(false);
+        }
+
         if(target != null) end = target.MiddlePoint;
 
         percent += Time.deltaTime / duration;
