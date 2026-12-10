@@ -1,31 +1,30 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class UIDamageText : MonoBehaviour
 {
     [SerializeField]
-    private float arriveTime = 0.5f;
-    private float percent = 0;
     private MovementRigidbody2D movement2D;
+    [SerializeField]
     private TextMeshPro text;
+    [SerializeField]
+    private float arriveTime = 0.5f;
+
+    private void OnDisable()
+    {
+        if (HitEffectManager.Instance == null)
+            return;
+        HitEffectManager.Instance.DeactivateDamageText(gameObject);
+    }
 
     public void Setup(string text, Color color)
     {
-        movement2D = GetComponent<MovementRigidbody2D>();
+        gameObject.SetActive(true);
         movement2D.MoveTo(new Vector3(Random.Range(-1f, 1f), 1, 0));
-        this.text = GetComponent<TextMeshPro>();
         this.text.text = text;
         this.text.color = color;
-
-        Destroy(gameObject, arriveTime);
+        StartCoroutine(FadeEffect.Fade(this.text, 1, 0, arriveTime, () => gameObject.SetActive(false)));
     }
 
-    void Update()
-    {
-        if (percent > 1) return;
-
-        percent += Time.deltaTime / arriveTime;
-
-        text.color = new Color(text.color.r, text.color.g, text.color.b, 1 - percent);
-    }
 }

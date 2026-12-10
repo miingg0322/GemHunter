@@ -26,7 +26,7 @@ public static class FadeEffect
         action?.Invoke();
     }
 
-    public static IEnumerator Fade(TextMeshProUGUI target, float start, float end,
+    public static IEnumerator Fade(TMP_Text target, float start, float end,
         float fadeTime = 1f, UnityAction action = null)
     {
         if (target == null) yield break;
