@@ -144,4 +144,9 @@ public static class Utils
             enumListDictionary.Add(element, new List<T>());
         }
     }
+
+    public static bool IsNear(Vector2 prev, Vector2 next, float radius = 0.25f)
+    {
+        return (next - prev).sqrMagnitude <= radius * radius;
+    }
 }
