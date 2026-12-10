@@ -1,18 +1,30 @@
 using UnityEngine;
 public abstract class ProjectileBase : MonoBehaviour
 {
+    [SerializeField]
     protected MovementRigidbody2D movementRigidbody2D;
+    protected ProjectileCollision2D projectiCollision2D;
+    private ScaleEffect scaleEffect;
 
     public virtual void Setup(EntityBase target, float damage)
     {
-        movementRigidbody2D = GetComponent<MovementRigidbody2D>();
+        gameObject.SetActive(true);
 
-        GetComponent<ScaleEffect>().Play(transform.localScale * 0.2f, transform.localScale);
+        //movementRigidbody2D = GetComponent<MovementRigidbody2D>();
 
-        GetComponent<ProjectileCollision2D>().Setup(target, damage);
+        if(TryGetComponent(out scaleEffect))
+            scaleEffect.Play(transform.localScale * 0.2f, transform.localScale);
+
+        if(TryGetComponent(out projectiCollision2D))
+            projectiCollision2D.Setup(target, damage);
+
+    }
+    public virtual void Setup(EntityBase target, float damage, int maxCount, int index)
+    {
+        Setup(target, damage);
     }
 
-    public virtual void Setup(EntityBase target, float damage, int maxCount, int index)
+    public virtual void Setup(Transform spawnPoint, EntityBase target, float damage, int maxCount, int index)
     {
         Setup(target, damage);
     }
@@ -20,7 +32,7 @@ public abstract class ProjectileBase : MonoBehaviour
     public virtual void Setup(SkillBase skillBase, float damage) { }
     private void Update()
     {
-        Process();
+            Process();
     }
 
     public abstract void Process();
