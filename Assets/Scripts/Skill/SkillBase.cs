@@ -101,6 +101,7 @@ public abstract class SkillBase
     {
         // 스킬 습득 (레벨 0에서 1) 시 스탯 증가하지 않도록
         int resultLevel = currentLevel + levelToChange;
+        
         if (resultLevel <= 1)
         {
             skillTemplate.attackBaseStats.ForEach(stat =>
@@ -108,8 +109,12 @@ public abstract class SkillBase
         }
         else
         {
-            skillTemplate.attackBaseStats.ForEach(stat =>
-            { GetStat(stat).BonusValue += stat.DefaultValue * levelToChange; });
+            skillTemplate.attackBuffStats.ForEach(stat =>
+            {
+                Stat baseStat = GetStat(stat);
+                baseStat.BonusValue += stat.DefaultValue * levelToChange;
+                //Debug.Log($"{baseStat.StatType}: {baseStat.DefaultValue} $ {baseStat.Value} $ {baseStat.BonusValue}");
+            });
         }
     }
 
