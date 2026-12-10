@@ -25,7 +25,7 @@ public class DummySpawner : MonoBehaviour, ISpawner
     private List<EntityBase> enemies = new List<EntityBase>();
     [SerializeField]
     private List<Vector3Int> spawnPoints = new List<Vector3Int>();
-    private MemoryPool enemyPool;
+    private MemoryPool<DummySpawner> enemyPool;
 
     public IReadOnlyList<EntityBase> Enemies => enemies;
 
@@ -111,7 +111,7 @@ public class DummySpawner : MonoBehaviour, ISpawner
         int count = GetInputEnemyCount();
         if (count == 0) return;
         if (enemyPool == null)
-            enemyPool = new MemoryPool(enemyPrefab);
+            enemyPool = new MemoryPool<DummySpawner>(enemyPrefab);
 
         InitEnemies();
 
