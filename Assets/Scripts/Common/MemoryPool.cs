@@ -1,14 +1,12 @@
-using NUnit.Framework;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
-public class MemoryPool
+public class MemoryPool<T> where T : Component
 {
     private class PoolItem
     {
         public GameObject gameObject;
+        public T component;
         private bool isActive;
 
         public bool IsActive
@@ -21,7 +19,6 @@ public class MemoryPool
             get => isActive;
         }
     }
-
     private GameObject poolObject;
     private List<PoolItem> poolItemList;
 
@@ -40,24 +37,26 @@ public class MemoryPool
         this.poolObject = poolObject;
 
         poolItemList = new List<PoolItem>();
-
-        //InstantiateObjects();
     }
 
     /// <summary>
     /// increaseCount 단위로 오브젝트 생성
     /// </summary>
-    public void InstantiateObjects()
+    public void InstantiateObjects(Transform parent)
     {
         MaxCount += increaseCount;
 
         for (int i = 0; i < increaseCount; i++)
         {
-            PoolItem poolItem = new PoolItem();
+            GameObject clone = GameObject.Instantiate(poolObject, parent);
+            clone.transform.position = tempPosition;
 
-            poolItem.gameObject = GameObject.Instantiate(poolObject);
-            poolItem.gameObject.transform.position = tempPosition;
-            poolItem.IsActive = false;
+            PoolItem poolItem = new PoolItem()
+            {
+                gameObject = clone,
+                component = clone.gameObject.GetComponent<T>(),
+                IsActive = false
+            };
 
             poolItemList.Add(poolItem);
         }
@@ -85,33 +84,56 @@ public class MemoryPool
     /// poolItemList에 저장된 오브젝트 활성화해서 재사용.
     /// 모든 오브젝트가 사용 중인 경우 추가 생성.
     /// </summary>
-    public GameObject ActivatePoolItem(Vector3 position)
+    public GameObject ActivatePoolItem(Vector3 position, Transform parent = null)
     {
         if (poolItemList == null) return null;
 
-        //Debug.Log($"max: {MaxCount}, active: {ActiveCount}, count: {poolItemList.Count}");
-        // 생성해둔 오브젝트 수와 활성화된 오브젝트 수 비교해서 같다면 추가로 생성
-        if(MaxCount == ActiveCount)
+        if(TryGetPoolItem(position, parent, out PoolItem poolItem))
         {
-            InstantiateObjects();
+            return poolItem.gameObject;
+        }
+
+        return null;
+    }
+
+    public T ActivatePoolItemComponent(Vector3 position, Transform parent = null)
+    {
+        if (poolItemList == null) return null;
+
+        if (TryGetPoolItem(position, parent, out PoolItem poolItem))
+        {
+            return poolItem.component;
+        }
+
+        return null;
+    }
+
+    private bool TryGetPoolItem(Vector3 position, Transform parent, out PoolItem poolItem)
+    {
+        // 생성해둔 오브젝트 수와 활성화된 오브젝트 수 비교해서 같다면 추가로 생성
+        if (MaxCount == ActiveCount)
+        {
+            InstantiateObjects(parent);
         }
 
         int count = poolItemList.Count;
         for (int i = 0; i < count; i++)
         {
-            PoolItem poolItem = poolItemList[i];
+            poolItem = poolItemList[i];
 
-            if(poolItem.IsActive == false)
+            if (poolItem.IsActive == false)
             {
                 ActiveCount++;
 
                 poolItem.gameObject.transform.position = position;
                 poolItem.IsActive = true;
 
-                return poolItem.gameObject;
+                return true;
             }
         }
-        return null;
+
+        poolItem = null;
+        return false;
     }
 
     public void DeactivatePoolItem(GameObject removeObject)

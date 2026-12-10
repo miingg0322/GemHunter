@@ -9,11 +9,11 @@ public class GemCollector : MonoBehaviour
     private RectTransform uiElement;
     [SerializeField]
     private UnityEvent onGemCollectEvent;
-    private MemoryPool memoryPool;
+    private MemoryPool<GemCollector> memoryPool;
 
     private void Awake()
     {
-        memoryPool = new MemoryPool(gemEffectPrefab);
+        memoryPool = new MemoryPool<GemCollector>(gemEffectPrefab);
     }
 
     public void SpawnGemEffect(Vector2 point, int count = 5)

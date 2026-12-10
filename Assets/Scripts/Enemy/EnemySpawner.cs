@@ -23,7 +23,7 @@ public class EnemySpawner : MonoBehaviour, ISpawner
 
     private Vector3 offset = new Vector3(0.5f, 0.5f, 0);
     private List<Vector3> possibleTiles = new List<Vector3>();
-    private MemoryPool enemySpawnTilePool;
+    private MemoryPool<EnemySpawner> enemySpawnTilePool;
     private WaitForSeconds waitTime = new WaitForSeconds(2f);
     public static UnityEvent exitEvent = new UnityEvent();
 
@@ -46,7 +46,7 @@ public class EnemySpawner : MonoBehaviour, ISpawner
 
     private void Awake()
     {
-        enemySpawnTilePool = new MemoryPool(enemySpawnTile);
+        enemySpawnTilePool = new MemoryPool<EnemySpawner>(enemySpawnTile);
 
         tilemap.CompressBounds();
         CalculatePossibleTiles();
