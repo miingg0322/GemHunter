@@ -135,8 +135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9bd45ca04f2e674cb37a804d877d65d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileCollision2D
-  hitEffect: {fileID: 1355416411512879926, guid: da7733f4e27640b4b9901f006e4c829e, type: 3}
-  damageText: {fileID: 7317444897781077590, guid: d414a45852f92ef47ac8ccc4530479ff, type: 3}
+  element: 103
   destroyType: -1
   attackType: 1
   isIgnoreWall: 1
@@ -152,7 +151,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2870e82a2e13d84c8f0ce3120ceb7d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileLine
+  movementRigidbody2D: {fileID: 0}
   lineRenderer: {fileID: 7028895766301291014}
+  isSingle: 1
 --- !u!1 &5552919871143686242
 GameObject:
   m_ObjectHideFlags: 0

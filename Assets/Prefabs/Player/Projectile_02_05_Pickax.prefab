@@ -135,8 +135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9bd45ca04f2e674cb37a804d877d65d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileCollision2D
-  hitEffect: {fileID: 3629899200269032460, guid: 7caa7174f76926e4da0dd80b72d58fd8, type: 3}
-  damageText: {fileID: 7317444897781077590, guid: d414a45852f92ef47ac8ccc4530479ff, type: 3}
+  element: 101
   destroyType: 1
   attackType: 1
   isIgnoreWall: 1

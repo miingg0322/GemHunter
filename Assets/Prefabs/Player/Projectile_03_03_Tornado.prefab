@@ -2421,6 +2421,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1ea5d118911f4d49a9663ae1210971c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileTornado
+  movementRigidbody2D: {fileID: 2826850695416306664}
   hitEffect: {fileID: 1439455970262937054, guid: 84d4aa9e953a97e43b6925bb57d9c962, type: 3}
   damageText: {fileID: 7317444897781077590, guid: d414a45852f92ef47ac8ccc4530479ff, type: 3}
   attackRadius: 2

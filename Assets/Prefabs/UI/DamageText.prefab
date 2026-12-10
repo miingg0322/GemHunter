@@ -196,6 +196,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d12656b266425454e8ad9953967ffdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIDamageText
+  movement2D: {fileID: 7339772781346945151}
+  text: {fileID: 6710054715990258686}
   arriveTime: 0.5
 --- !u!50 &6426962402446272475
 Rigidbody2D:

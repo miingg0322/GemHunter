@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0358e720e73dd0d4a973a2257e49bbda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileLightningStrike
+  movementRigidbody2D: {fileID: 0}
   hitEffect: {fileID: 1355416411512879926, guid: da7733f4e27640b4b9901f006e4c829e, type: 3}
   damageText: {fileID: 7317444897781077590, guid: d414a45852f92ef47ac8ccc4530479ff, type: 3}
-  projectile: {fileID: 8271924070020641894, guid: 37e7286e2c87b7a45a989efec93dd9c4, type: 3}
+  projectilePrefab: {fileID: 8271924070020641894, guid: 37e7286e2c87b7a45a989efec93dd9c4, type: 3}
