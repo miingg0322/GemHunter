@@ -57,6 +57,6 @@ public class ProjectileLine : ProjectileBase
 
     public void ResetLineMatOffset()
     {
-        lineRenderer.material.mainTextureOffset = Vector2.zero;
+        lineRenderer.sharedMaterial.mainTextureOffset = Vector2.zero;
     }
 }
