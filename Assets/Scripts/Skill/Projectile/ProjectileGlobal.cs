@@ -46,18 +46,19 @@ public class ProjectileGlobal : ProjectileBase
         }
     }
 
-    protected void TakeDamage(EntityBase entity)
+    protected void TakeDamage(EntityBase entity, bool playEffect = true)
     {
-        HitEffectManager.Instance.PlayHitEffect(skillBase.Element, entity.MiddlePoint, damage);
-        //if (hitEffect != null)
-        //{
-        //    Instantiate(hitEffect, entity.MiddlePoint, Quaternion.identity);
-        //}
-        //if (damageText != null)
-        //{
-        //    UIDamageText clone = Instantiate(damageText, entity.MiddlePoint, Quaternion.identity);
-        //    clone.Setup(damage.ToString("F0"), Color.white);
-        //}
+        if(playEffect)
+            HitEffectManager.Instance.PlayHitEffect(skillBase.Element, entity.MiddlePoint, damage);
+        /*if (hitEffect != null)
+        {
+            Instantiate(hitEffect, entity.MiddlePoint, Quaternion.identity);
+        }
+        if (damageText != null)
+        {
+            UIDamageText clone = Instantiate(damageText, entity.MiddlePoint, Quaternion.identity);
+            clone.Setup(damage.ToString("F0"), Color.white);
+        }*/
 
         entity.TakeDamage(damage);
     }

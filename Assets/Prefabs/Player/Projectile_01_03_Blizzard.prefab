@@ -2469,5 +2469,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc716e4cdcc0e9f4d92f6b126d603cc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileBlizzard
+  movementRigidbody2D: {fileID: 0}
   hitEffect: {fileID: 8053877542124405536, guid: 8dcb8cb9fc14f7445976281fe2c6aba7, type: 3}
   damageText: {fileID: 7317444897781077590, guid: d414a45852f92ef47ac8ccc4530479ff, type: 3}
+  effectDuration: 2
+  currentEffectRate: 0

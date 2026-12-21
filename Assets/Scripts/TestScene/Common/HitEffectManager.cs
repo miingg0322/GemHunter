@@ -64,7 +64,7 @@ public class HitEffectManager : MonoBehaviour
         LastEffectInfo lastEffectInfo = lastEffectInfoDict[element];
 
         // 이전 이펙트 재생 위치를 갖고 있고, effectResetTime 보다 재생한지 오래 되었다면 리셋
-        if (!lastEffectInfo.lastPos.Equals(Constants.NonePosition) && 
+        if (!lastEffectInfo.lastPos.Equals(Constants.NonePosition) &&
             Time.time - lastEffectInfo.lastTime >= effectResetTime)
         {
             lastEffectInfo.lastPos = Constants.NonePosition;
