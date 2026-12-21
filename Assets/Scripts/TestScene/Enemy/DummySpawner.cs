@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
@@ -62,11 +61,24 @@ public class DummySpawner : MonoBehaviour, ISpawner
     {
         if (poolToggle.isOn)
         {
-            for (int i = 0; i < count; i++)
+            // 초과분 만큼 비활성화
+            if (count <= enemyPool.ActiveCount)
             {
-                GameObject poolObject = enemyPool.ActivatePoolItem(spawnPoints[0]);
+                int removeCount = enemyPool.ActiveCount - count;
+                for (int i = 0; i < removeCount; i++)
+                {
+                    enemyPool.DeactivatePoolItem(enemies[0].gameObject);
+                    enemies.RemoveAt(0);
+                }
+                return;
+            }
+
+            // 필요한 만큼만 활성화
+            int addCount = count - enemyPool.ActiveCount;
+            for (int i = 0; i < addCount; i++)
+            {
+                GameObject poolObject = enemyPool.ActivatePoolItem(spawnPoints[0], transform);
                 enemies.Add(poolObject.GetComponent<EntityBase>());
-                poolObject.transform.SetParent(transform);
             }
         }
         else
@@ -84,11 +96,24 @@ public class DummySpawner : MonoBehaviour, ISpawner
         int spawnIndex = 0;
         if (poolToggle.isOn)
         {
-            for (int i = 0; i < count; i++)
+            // 초과분 만큼 비활성화
+            if (count <= enemyPool.ActiveCount)
             {
-                GameObject poolObject = enemyPool.ActivatePoolItem(spawnPoints[spawnIndex++]);
+                int removeCount = enemyPool.ActiveCount - count;
+                for (int i = 0; i < removeCount; i++)
+                {
+                    enemyPool.DeactivatePoolItem(enemies[0].gameObject);
+                    enemies.RemoveAt(0);
+                }
+                return;
+            }
+
+            // 필요한 만큼만 활성화
+            int addCount = count - enemyPool.ActiveCount;
+            for (int i = 0; i < addCount; i++)
+            {
+                GameObject poolObject = enemyPool.ActivatePoolItem(spawnPoints[spawnIndex++], transform);
                 enemies.Add(poolObject.GetComponent<EntityBase>());
-                poolObject.transform.SetParent(transform);
                 if (spawnIndex % spawnPoints.Count == 0)
                     spawnIndex = 0;
             }
@@ -133,13 +158,14 @@ public class DummySpawner : MonoBehaviour, ISpawner
         {
             if (poolToggle.isOn)
             {
-                enemyPool.DeactivateAllPoolItems();
-                enemies.Clear();
+                enemyPool.DeactivateAllPoolItems();                
             }
             else
             {
+                enemies.Clear();
                 enemyPool.DestroyObjects();
             }
+            return;
         }
 
         // 직전 생성이 Pool이 아닌 경우
