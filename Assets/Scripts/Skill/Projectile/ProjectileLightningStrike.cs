@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +5,10 @@ public class ProjectileLightningStrike : ProjectileGlobal
 {
     [SerializeField]
     private GameObject projectilePrefab;
+    [SerializeField]
+    private int limitCount = 150;
+    [SerializeField]
+    private float skipChance = 0.4f;
 
     private List<ProjectileLine> projectiles = new List<ProjectileLine>();
     private MemoryPool<ProjectileLine> memoryPool;
@@ -38,9 +41,12 @@ public class ProjectileLightningStrike : ProjectileGlobal
         var enemies = enemySpawner.Enemies;
         int index = 0; 
         
+        bool limited = enemies.Count > limitCount;
         for (index = 0; index < enemies.Count; index++)
         {
-            if(enemies[index] == null) continue;
+            if (enemies[index] == null) continue;
+         
+            if (limited && Random.value < skipChance) continue;
 
             var projectileLine = memoryPool.ActivatePoolItemComponent(enemies[index].MiddlePoint, transform);
             projectiles.Add(projectileLine);
