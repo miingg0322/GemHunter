@@ -59,14 +59,14 @@ SearchTarget, Recovery, UpdateEXP 각각 하나씩 실행하도록 나머지 두
 
 
 ### 적 생성 최적화 (Object Pooling 적용)
-**일반 생성(Instantiate) :** `Instantiate 400회 / GC Alloc 10.5MB / Time ms 536.86`
+**일반 생성(Instantiate) :** `Instantiate 400회` / `GC Alloc 10.5MB` / `Time ms 536.86`
 
 
 <img width="1329" height="871" alt="비교 Instantiate 01" src="https://github.com/user-attachments/assets/bc5d5100-2941-4643-a5c6-0eb11c40b93c" />
 
 &nbsp;
 
-**풀링 적용 후(첫번째 재사용) :** `Activate, Deactivate 각 400회 / GC Alloc 0B / Time ms 20.42(14.57 + 5.85)`
+**풀링 적용 후(첫번째 재사용) :** `Activate, Deactivate 각 400회` / `GC Alloc 0B` / `Time ms 20.42(14.57 + 5.85)`
 
 
 <img width="1319" height="867" alt="비교 Pooling 02" src="https://github.com/user-attachments/assets/a77dc419-0e0f-416e-b001-9db29d3e4048" />
@@ -83,11 +83,11 @@ SearchTarget, Recovery, UpdateEXP 각각 하나씩 실행하도록 나머지 두
 **EventSystem.Update()** 를 기준으로 GC Alloc과 Time ms를 비교하면 아래와 같다.
 
 
-- **일반 생성(Instantiate):** `10.5 MB, 541.33 ms`
+- **일반 생성(Instantiate):** `10.5 MB` / `541.33 ms`
 
-- **풀링 적용(첫번째 재사용):** `8.7 KB, 22.81 ms`
+- **풀링 적용(첫번째 재사용):** `8.7 KB` / `22.81 ms`
 
-- **개선한 풀링(첫번째 재사용):** `0.7 KB, 0.09 ms`
+- **개선한 풀링(첫번째 재사용):** `0.7 KB` / `0.09 ms`
 
 첫 풀링 적용 후 데이터를 살펴보니 GC Alloc과 Time ms가 대폭 줄었다. 
 다만 3번의 재사용 시행에서 GC Alloc이 0.7 ~ 16.7 KB 까지 변동한 점과 Activate/Deactivate의 GC Alloc이 0B로 동일한 걸 봤을 때
@@ -159,7 +159,7 @@ InitEnemies의 경우 매개변수로 생성하고자 하는 적의 수를 받�
 - **풀링 02 (재사용 1):** `22.81 ms` / `GC Alloc 8.7 KB`
 - **풀링 03 (재사용 2):** `20.94 ms` / `GC Alloc 16.7 KB`
 - **풀링 04 (재사용 3):** `22.69 ms` / `GC Alloc 0.7 KB`
-- 
+
 <img width="1317" height="869" alt="비교 Instantiate 02" src="https://github.com/user-attachments/assets/cd4509de-eb25-49d6-b541-fb1dcb95c5de" />
 <img width="1319" height="870" alt="비교 Pooling 01" src="https://github.com/user-attachments/assets/5cd5e063-c2cf-4164-9f47-dd6f8aa886a4" />
 <img width="1319" height="867" alt="비교 Pooling 02" src="https://github.com/user-attachments/assets/21eb7c01-89e8-4db4-b9f8-0cdedcabe60b" />
