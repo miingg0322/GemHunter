@@ -8,7 +8,7 @@
 모든 테스트는 에디터에서 진행하였다.
 
 <details>
-<summary>적 생성 후 발견한 문제점</summary>
+<summary>가장 높은 스파이크와 주기적 스파이크</summary>
 
 <img width="1540" height="795" alt="프로파일러 Instantiate 스파이크" src="https://github.com/user-attachments/assets/5ae26812-33a2-4197-8d4f-ff1e69d0a288" />
 
@@ -53,6 +53,122 @@ SearchTarget, Recovery, UpdateEXP 각각 하나씩 실행하도록 나머지 두
 원인은 Stats.GetStat으로 추정된다. 
   
 </details>
+
+적 생성에 오브젝트 풀링 적용시 메모리 사용 변화량 측정
+
+
+
+### 적 생성 최적화 (Object Pooling 적용)
+**일반 생성(Instantiate) :** `Instantiate 400회 / GC Alloc 10.5MB / Time ms 536.86`
+
+
+<img width="1329" height="871" alt="비교 Instantiate 01" src="https://github.com/user-attachments/assets/bc5d5100-2941-4643-a5c6-0eb11c40b93c" />
+
+&nbsp;
+
+**풀링 적용 후(첫번째 재사용) :** `Activate, Deactivate 각 400회 / GC Alloc 0B / Time ms 20.42(14.57 + 5.85)`
+
+
+<img width="1319" height="867" alt="비교 Pooling 02" src="https://github.com/user-attachments/assets/a77dc419-0e0f-416e-b001-9db29d3e4048" />
+
+&nbsp;
+
+**풀링 구조 개선 후(첫번째 재사용) :** `Instantiate, Activate, Deactivate 호출 0회`
+
+
+<img width="1120" height="867" alt="비교 Pooling 수정 후" src="https://github.com/user-attachments/assets/7d386598-d584-406e-b2bf-30fb112566c3" />
+
+&nbsp;
+
+**EventSystem.Update()** 를 기준으로 GC Alloc과 Time ms를 비교하면 아래와 같다.
+
+
+- **일반 생성(Instantiate):** `10.5 MB, 541.33 ms`
+
+- **풀링 적용(첫번째 재사용):** `8.7 KB, 22.81 ms`
+
+- **개선한 풀링(첫번째 재사용):** `0.7 KB, 0.09 ms`
+
+첫 풀링 적용 후 데이터를 살펴보니 GC Alloc과 Time ms가 대폭 줄었다. 
+다만 3번의 재사용 시행에서 GC Alloc이 0.7 ~ 16.7 KB 까지 변동한 점과 Activate/Deactivate의 GC Alloc이 0B로 동일한 걸 봤을 때
+다른 요인으로 메모리가 할당된 것으로 보였다. 
+
+또 Activate와 Deactivate가 각각 400회씩 호출된다는 점이 눈에 띄었다. 같은 수의 적을 생성하는데 활성화/비활성화가 불필요하기 때문에 이 부분을 수정하고자 하였다.
+코드를 살펴보니 원인이 명확했다.
+
+``` 
+    기존 코드 InitEnemies() 일부
+
+            if (poolToggle.isOn)
+            {
+                enemyPool.DeactivateAllPoolItems();
+                enemies.Clear();
+            }
+```
+
+기존 코드에서 풀링을 사용해 적을 생성(재사용)하는 경우 생성된 적들을 모두 비활성화했다. 불필요한 Activate/Deactivate 호출을 줄이기 위해 필요한 만큼만 활성화 또는 비활성화 하도록 적 생성 메소드와 초기화 메소드를 수정하였다. 
+
+```
+    private void InitEnemies(int count)
+    {
+            ...
+            if (poolToggle.isOn)
+            {
+                // 초과분 만큼 비활성화
+                if (count <= enemyPool.ActiveCount)
+                {
+                    int removeCount = enemyPool.ActiveCount - count;
+                    for (int i = 0; i < removeCount; i++)
+                    {
+                        enemyPool.DeactivatePoolItem(enemies[0].gameObject);
+                        enemies.RemoveAt(0);
+                    }
+                    return;
+                }
+            }
+            ...
+    }
+```
+
+InitEnemies의 경우 매개변수로 생성하고자 하는 적의 수를 받아 오브젝트풀에 활성화된 적의 수보다 적은만큼 비활성화하도록 수정하였다.
+
+```
+    private void SpawnEnemiesOnePoint(int count)
+        {
+            ...
+            // 필요한 만큼만 활성화
+            int addCount = count - enemyPool.ActiveCount;
+            for (int i = 0; i < addCount; i++)
+            {
+                GameObject poolObject = enemyPool.ActivatePoolItem(spawnPoints[spawnIndex++], transform);
+                enemies.Add(poolObject.GetComponent<EntityBase>());
+                if (spawnIndex % spawnPoints.Count == 0)
+                    spawnIndex = 0;
+            }
+            ...
+        }
+```
+적 생성의 경우 생성하고자 하는 적의 수가 활성화된 적의 수보다 많은 만큼만 활성화 또는 생성하도록 수정하였다.
+
+
+<details>
+<summary>반복 측정 프로파일러 캡처 모음</summary>
+
+- **일반 Instantiate 02:** `529.43 ms` / `GC Alloc 10.5 MB`
+- **풀링 01 (초기 생성 포함):** `618.72 ms` / `GC Alloc 10.6 MB` (`Instantiate` 400, `Activate` 400, `Deactivate` 400)
+- **풀링 02 (재사용 1):** `22.81 ms` / `GC Alloc 8.7 KB`
+- **풀링 03 (재사용 2):** `20.94 ms` / `GC Alloc 16.7 KB`
+- **풀링 04 (재사용 3):** `22.69 ms` / `GC Alloc 0.7 KB`
+- 
+<img width="1317" height="869" alt="비교 Instantiate 02" src="https://github.com/user-attachments/assets/cd4509de-eb25-49d6-b541-fb1dcb95c5de" />
+<img width="1319" height="870" alt="비교 Pooling 01" src="https://github.com/user-attachments/assets/5cd5e063-c2cf-4164-9f47-dd6f8aa886a4" />
+<img width="1319" height="867" alt="비교 Pooling 02" src="https://github.com/user-attachments/assets/21eb7c01-89e8-4db4-b9f8-0cdedcabe60b" />
+<img width="1317" height="868" alt="비교 Pooling 03" src="https://github.com/user-attachments/assets/e78a313f-8e47-4300-b6dd-5789a6950738" />
+<img width="1321" height="867" alt="비교 Pooling 04" src="https://github.com/user-attachments/assets/bf4ec653-a0a2-4807-8b82-d77511f40507" />
+
+</details>
+
+
 실험 조건
 
 적 400마리, 모든 스킬 25레벨
