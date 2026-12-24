@@ -61,18 +61,6 @@ public class DummySpawner : MonoBehaviour, ISpawner
     {
         if (poolToggle.isOn)
         {
-            // 초과분 만큼 비활성화
-            if (count <= enemyPool.ActiveCount)
-            {
-                int removeCount = enemyPool.ActiveCount - count;
-                for (int i = 0; i < removeCount; i++)
-                {
-                    enemyPool.DeactivatePoolItem(enemies[0].gameObject);
-                    enemies.RemoveAt(0);
-                }
-                return;
-            }
-
             // 필요한 만큼만 활성화
             int addCount = count - enemyPool.ActiveCount;
             for (int i = 0; i < addCount; i++)
@@ -96,18 +84,6 @@ public class DummySpawner : MonoBehaviour, ISpawner
         int spawnIndex = 0;
         if (poolToggle.isOn)
         {
-            // 초과분 만큼 비활성화
-            if (count <= enemyPool.ActiveCount)
-            {
-                int removeCount = enemyPool.ActiveCount - count;
-                for (int i = 0; i < removeCount; i++)
-                {
-                    enemyPool.DeactivatePoolItem(enemies[0].gameObject);
-                    enemies.RemoveAt(0);
-                }
-                return;
-            }
-
             // 필요한 만큼만 활성화
             int addCount = count - enemyPool.ActiveCount;
             for (int i = 0; i < addCount; i++)
@@ -138,7 +114,7 @@ public class DummySpawner : MonoBehaviour, ISpawner
         if (enemyPool == null)
             enemyPool = new MemoryPool<DummySpawner>(enemyPrefab);
 
-        InitEnemies();
+        InitEnemies(count);
 
         if (linearToggle.isOn)
         {
@@ -151,14 +127,24 @@ public class DummySpawner : MonoBehaviour, ISpawner
     }
 
     // 초기화
-    private void InitEnemies()
+    private void InitEnemies(int count)
     {            
         // 직전 생성이 Pool인 경우
         if(enemyPool.MaxCount > 0)
         {
             if (poolToggle.isOn)
             {
-                enemyPool.DeactivateAllPoolItems();                
+                // 초과분 만큼 비활성화
+                if (count <= enemyPool.ActiveCount)
+                {
+                    int removeCount = enemyPool.ActiveCount - count;
+                    for (int i = 0; i < removeCount; i++)
+                    {
+                        enemyPool.DeactivatePoolItem(enemies[0].gameObject);
+                        enemies.RemoveAt(0);
+                    }
+                    return;
+                }
             }
             else
             {
